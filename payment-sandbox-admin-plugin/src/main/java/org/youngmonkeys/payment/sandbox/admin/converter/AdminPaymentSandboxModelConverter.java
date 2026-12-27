@@ -77,6 +77,7 @@ public class AdminPaymentSandboxModelConverter {
                 ? SavePaymentServiceSettingModel.builder()
                     .code(code.toString())
                     .name(code.getDisplayName())
+                    .version("")
                 : toBuilder(current);
         String callbackUrl = current == null
             ? null

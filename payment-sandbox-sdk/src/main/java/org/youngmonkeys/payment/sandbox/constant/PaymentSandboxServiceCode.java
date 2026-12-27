@@ -22,11 +22,11 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum PaymentSandboxServiceCode {
+    PAYFS("PayFS", "VND", true, true),
     VNPAY("VNPAY", "VND", false, true),
     PAYPAL("PayPal", "USD", false, true),
-    SEPAY("SePay", "VND", true, false),
     PAY2S("Pay2S", "VND", true, false),
-    PAYFS("PayFS", "VND", true, true);
+    SEPAY("SePay", "VND", true, false);
 
     private final String displayName;
     private final String currencyIsoCode;
