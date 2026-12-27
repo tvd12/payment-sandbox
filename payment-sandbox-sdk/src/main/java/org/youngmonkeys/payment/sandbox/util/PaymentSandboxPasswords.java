@@ -41,7 +41,7 @@ public final class PaymentSandboxPasswords {
         Base64.Encoder encoder = Base64.getEncoder();
         return encoder.encodeToString(salt)
             + SEPARATOR
-            + encoder.encodeToString(hash(password, salt));
+            + encoder.encodeToString(deriveKey(password, salt));
     }
 
     public static boolean matches(String password, String hashedPassword) {
@@ -55,11 +55,11 @@ public final class PaymentSandboxPasswords {
         Base64.Decoder decoder = Base64.getDecoder();
         return MessageDigest.isEqual(
             decoder.decode(parts[1]),
-            hash(password, decoder.decode(parts[0]))
+            deriveKey(password, decoder.decode(parts[0]))
         );
     }
 
-    private static byte[] hash(String password, byte[] salt) {
+    private static byte[] deriveKey(String password, byte[] salt) {
         try {
             return SecretKeyFactory
                 .getInstance("PBKDF2WithHmacSHA256")

@@ -16,9 +16,12 @@
 
 package org.youngmonkeys.payment.sandbox.admin.repo;
 
+import com.tvd12.ezydata.database.EzyDatabaseRepository;
 import com.tvd12.ezyfox.database.annotation.EzyRepository;
+import org.youngmonkeys.payment.sandbox.entity.PaymentSandboxMerchant;
 import org.youngmonkeys.payment.sandbox.repo.PaymentSandboxMerchantRepository;
 
 @EzyRepository
-public interface AdminPaymentSandboxMerchantRepository
-    extends PaymentSandboxMerchantRepository {}
+public interface AdminPaymentSandboxMerchantRepository extends
+    PaymentSandboxMerchantRepository,
+    EzyDatabaseRepository<Long, PaymentSandboxMerchant> {}

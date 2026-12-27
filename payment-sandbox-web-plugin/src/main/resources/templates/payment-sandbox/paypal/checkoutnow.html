@@ -15,7 +15,7 @@
 -->
 
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:lang="${ezyLang ?: ezyDefaultLang}" th:dir="${ezyDir}">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${ezyLang} ?: ${ezyDefaultLang}" th:dir="${ezyDir}">
 <head>
     <th:block th:replace="~{payment-sandbox/fragments/common :: head('PayPal')}"></th:block>
     <style>

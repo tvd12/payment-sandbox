@@ -15,7 +15,7 @@
 -->
 
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:lang="${ezyLang ?: ezyDefaultLang}" th:dir="${ezyDir}">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${ezyLang} ?: ${ezyDefaultLang}" th:dir="${ezyDir}">
 <head>
     <th:block th:replace="~{payment-sandbox/fragments/common :: head(${service.displayName})}"></th:block>
     <link rel="stylesheet" href="/payment-sandbox/css/auth.css">
@@ -61,8 +61,8 @@
             <button type="submit" class="button button-block" id="submitButton">[[${registration ? #messages.msg('register') : #messages.msg('login')}]]</button>
         </form>
         <p class="auth-switch">
-            <a th:if="${registration}" th:href="@{${'/payment-sandbox/portal/' + service.lowerCaseName + '/login'}(lang=${ezyLang ?: ezyDefaultLang})}">[[#{already_have_an_account}]]</a>
-            <a th:unless="${registration}" th:href="@{${'/payment-sandbox/portal/' + service.lowerCaseName + '/register'}(lang=${ezyLang ?: ezyDefaultLang})}">[[#{create_a_new_account}]]</a>
+            <a th:if="${registration}" th:href="${'/payment-sandbox/portal/' + service.lowerCaseName + '/login?lang=' + #uris.escapeQueryParam(ezyLang != null ? ezyLang : ezyDefaultLang)}">[[#{already_have_an_account}]]</a>
+            <a th:unless="${registration}" th:href="${'/payment-sandbox/portal/' + service.lowerCaseName + '/register?lang=' + #uris.escapeQueryParam(ezyLang != null ? ezyLang : ezyDefaultLang)}">[[#{create_a_new_account}]]</a>
         </p>
     </section>
 </main>

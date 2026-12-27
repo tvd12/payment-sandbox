@@ -15,7 +15,7 @@
 -->
 
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:lang="${ezyLang ?: ezyDefaultLang}" th:dir="${ezyDir}">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${ezyLang} ?: ${ezyDefaultLang}" th:dir="${ezyDir}">
 <head>
     <th:block th:replace="~{payment-sandbox/fragments/common :: head(#{payment_sandbox})}"></th:block>
     <style>
@@ -50,8 +50,8 @@
             <span th:replace="~{payment-sandbox/fragments/common :: wordmark(${service.toString()})}"></span>
             <p>[[${#messages.msg('payment_sandbox_' + service.lowerCaseName + '_description')}]]</p>
             <div class="actions">
-                <a class="button" th:href="@{${'/payment-sandbox/portal/' + service.lowerCaseName + '/register'}(lang=${ezyLang ?: ezyDefaultLang})}">[[#{register}]]</a>
-                <a class="button button-outline" th:href="@{${'/payment-sandbox/portal/' + service.lowerCaseName + '/login'}(lang=${ezyLang ?: ezyDefaultLang})}">[[#{login}]]</a>
+                <a class="button" th:href="${'/payment-sandbox/portal/' + service.lowerCaseName + '/register?lang=' + #uris.escapeQueryParam(ezyLang != null ? ezyLang : ezyDefaultLang)}">[[#{register}]]</a>
+                <a class="button button-outline" th:href="${'/payment-sandbox/portal/' + service.lowerCaseName + '/login?lang=' + #uris.escapeQueryParam(ezyLang != null ? ezyLang : ezyDefaultLang)}">[[#{login}]]</a>
             </div>
         </section>
     </div>
