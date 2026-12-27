@@ -36,7 +36,7 @@
         <zxing.version>3.5.3</zxing.version>
         <ecommerce.version>1.6.9</ecommerce.version>
         <accounting.version>0.4.0</accounting.version>
-        <ezypayment.version>0.2.8</ezypayment.version>
+        <ezypayment.version>0.2.9</ezypayment.version>
         <javax.mail.version>1.6.2</javax.mail.version>
     </properties>
 
