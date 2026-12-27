@@ -17,11 +17,32 @@
 package org.youngmonkeys.payment.sandbox.admin.repo;
 
 import com.tvd12.ezydata.database.EzyDatabaseRepository;
+import com.tvd12.ezyfox.database.annotation.EzyQuery;
 import com.tvd12.ezyfox.database.annotation.EzyRepository;
+import com.tvd12.ezyfox.util.Next;
 import org.youngmonkeys.payment.sandbox.entity.PaymentSandboxMerchant;
 import org.youngmonkeys.payment.sandbox.repo.PaymentSandboxMerchantRepository;
+
+import java.util.List;
 
 @EzyRepository
 public interface AdminPaymentSandboxMerchantRepository extends
     PaymentSandboxMerchantRepository,
-    EzyDatabaseRepository<Long, PaymentSandboxMerchant> {}
+    EzyDatabaseRepository<Long, PaymentSandboxMerchant> {
+
+    @EzyQuery(
+        "SELECT e FROM PaymentSandboxMerchant e " +
+            "WHERE e.id > ?0 " +
+            "ORDER BY e.id ASC"
+    )
+    List<PaymentSandboxMerchant> findByIdGt(
+        long idGt,
+        Next next
+    );
+
+    @EzyQuery(
+        "UPDATE PaymentSandboxMerchant e SET e.secretKey = ?1 " +
+            "WHERE e.id = ?0"
+    )
+    void updateSecretKeyById(long id, String secretKey);
+}
