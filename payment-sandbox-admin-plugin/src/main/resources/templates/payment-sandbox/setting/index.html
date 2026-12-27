@@ -1,0 +1,182 @@
+<!--
+ ~ Copyright 2026 youngmonkeys.org
+ ~
+ ~ Licensed under the ezyplatform, Version 1.0.0 (the "License");
+ ~ you may not use this file except in compliance with the License.
+ ~ You may obtain a copy of the License at
+ ~
+ ~     https://youngmonkeys.org/licenses/ezyplatform-1.0.0.txt
+ ~
+ ~ Unless required by applicable law or agreed to in writing, software
+ ~ distributed under the License is distributed on an "AS IS" BASIS,
+ ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ ~ See the License for the specific language governing permissions and
+ ~ limitations under the License.
+-->
+
+<!DOCTYPE html>
+<html
+    xmlns:th="http://www.thymeleaf.org"
+    xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{ezyadmin}">
+<body>
+<div layout:fragment="content" class="row">
+    <div class="col-12">
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            [[#{payment_sandbox_production_warning}]]
+        </div>
+    </div>
+    <div class="col-12 mb-3">
+        <a th:href="${sandboxWebUrl}" target="_blank" rel="noopener">
+            [[#{open_payment_sandbox}]] <i class="fas fa-external-link-alt"></i>
+        </a>
+    </div>
+    <div class="col-12 mb-3">
+        <strong class="text-info">[[#{save_setting_hot_key_guide}]]</strong>
+    </div>
+    <div class="col-12">
+        <form id="updateSettingsForm" onsubmit="return false;">
+            <div class="form-group form-check">
+                <input type="checkbox" class="form-check-input" id="enabled" th:checked="${sandboxEnabled}">
+                <label class="form-check-label" for="enabled">[[#{enable_payment_sandbox}]]</label>
+            </div>
+            <div class="card" th:each="service : ${sandboxServices}" th:data-service-code="${service.code}">
+                <div class="card-header d-flex flex-wrap align-items-center" style="gap: .5rem;">
+                    <strong>[[${service.displayName}]]</strong>
+                    <span class="badge badge-success service-connected"
+                          th:classappend="${service.connected ? '' : 'd-none'}">[[#{connected}]]</span>
+                    <span class="badge badge-secondary service-disconnected"
+                          th:classappend="${service.connected ? 'd-none' : ''}">[[#{not_connected}]]</span>
+                    <span style="flex: 1 1 auto;"></span>
+                    <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener"
+                       th:href="${service.portalUrl + '/login'}">
+                        [[#{open_dashboard}]] <i class="fas fa-external-link-alt"></i>
+                    </a>
+                    <th:block th:if="${service.available}">
+                        <a class="btn btn-sm btn-outline-secondary"
+                           th:href="${'/ecommerce/payment-services/' + service.code + '/edit'}">[[#{payment_service}]]</a>
+                        <button type="button" class="btn btn-sm btn-primary"
+                                th:data-code="${service.code}" th:data-name="${service.displayName}"
+                                onclick="paymentSandbox.confirmConnection(this.dataset.code, this.dataset.name, true);">
+                            <span class="service-disconnected" th:classappend="${service.connected ? 'd-none' : ''}">[[#{quick_connect}]]</span>
+                            <span class="service-connected" th:classappend="${service.connected ? '' : 'd-none'}">[[#{sync_keys}]]</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger service-connected"
+                                th:classappend="${service.connected ? '' : 'd-none'}"
+                                th:data-code="${service.code}" th:data-name="${service.displayName}"
+                                onclick="paymentSandbox.confirmConnection(this.dataset.code, this.dataset.name, false);">
+                            [[#{disconnect}]]
+                        </button>
+                    </th:block>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-secondary" th:if="${!service.available}">
+                        [[#{ezypayment_not_activated_guide}]]
+                    </div>
+                    <div class="alert alert-info" th:if="${service.available && service.bankMissing}">
+                        [[#{payment_sandbox_bank_missing_guide}]]
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-3">[[#{default_account}]]</div>
+                        <div class="col-md-9"><code dir="ltr">[[${service.username}]]</code></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">[[#{password}]]</div>
+                        <div class="col-md-9">
+                            <code dir="ltr" th:id="${'password' + service.code}">[[${service.password}]]</code>
+                            <button type="button" class="btn btn-sm btn-link" th:data-id="${'password' + service.code}"
+                                    onclick="ezyadmin.copyToClipboard(this.dataset.id, false, '');">[[#{copy}]]</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3"></div>
+                <div class="col-md-2 mb-2">
+                    <button type="button" class="btn btn-primary btn-block" id="savePaymentSandboxSettingsButton"
+                            onclick="paymentSandbox.updateSettings();">
+                        [[#{save}]]
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <th:block th:replace="~{fragments/prompt :: content(id='payment-sandbox-connection-modal', title=confirm, confirmButton=confirm, closeButton=close)}" />
+</div>
+<script layout:fragment="scripts" th:inline="javascript">
+/*<![CDATA[*/
+var paymentSandbox = {messages: {}};
+ezyadmin.messages.save_successfully = /*[[#{save_successfully}]]*/ '';
+ezyadmin.messages.update_successfully = /*[[#{update_successfully}]]*/ '';
+paymentSandbox.messages.connect = /*[[#{connect_payment_sandbox_confirmation}]]*/ '';
+paymentSandbox.messages.disconnect = /*[[#{disconnect_payment_sandbox_confirmation}]]*/ '';
+/*]]>*/
+
+paymentSandbox.pendingConnection = null;
+
+paymentSandbox.updateSettings = function() {
+    $.ajax({
+        type: 'PUT',
+        url: '/payment-sandbox/api/v1/settings',
+        data: JSON.stringify({
+            enabled: document.getElementById('enabled').checked
+        }),
+        contentType: 'application/json',
+        success: function() {
+            ezyadmin.shortToast('bg-success', ezyadmin.messages.save_successfully);
+        },
+        error: function(data) {
+            ezyadmin.processUpdateApiErrors({}, data);
+        }
+    });
+};
+
+paymentSandbox.confirmConnection = function(code, name, connected) {
+    paymentSandbox.pendingConnection = {code: code, connected: connected};
+    var message = connected
+        ? paymentSandbox.messages.connect
+        : paymentSandbox.messages.disconnect;
+    $('#payment-sandbox-connection-modal-body-content').text(name + ': ' + message);
+    $('#payment-sandbox-connection-modal').modal('show');
+};
+
+paymentSandbox.updateConnection = function() {
+    var connection = paymentSandbox.pendingConnection;
+    if (!connection) {
+        return;
+    }
+    paymentSandbox.pendingConnection = null;
+    $.ajax({
+        type: 'POST',
+        url: '/payment-sandbox/api/v1/services/' + connection.code
+            + (connection.connected ? '/connect' : '/disconnect'),
+        success: function(service) {
+            var element = $('[data-service-code="' + service.code + '"]');
+            element.find('.service-connected').toggleClass('d-none', !service.connected);
+            element.find('.service-disconnected').toggleClass('d-none', service.connected);
+            ezyadmin.shortToast('bg-success', ezyadmin.messages.update_successfully);
+        },
+        error: function(data) {
+            ezyadmin.processUpdateApiErrors({}, data);
+        }
+    });
+};
+
+ezyadmin.onPromptConfirmed = function(promptId) {
+    $('#' + promptId).modal('hide');
+    if (promptId === 'payment-sandbox-connection-modal') {
+        paymentSandbox.updateConnection();
+    }
+};
+
+document.addEventListener('keydown', function(event) {
+    var key = event.key ? event.key.toLowerCase() : '';
+    if (key === 's' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        document.getElementById('savePaymentSandboxSettingsButton').click();
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!--
+ ~ Copyright 2026 youngmonkeys.org
+ ~
+ ~ Licensed under the ezyplatform, Version 1.0.0 (the "License");
+ ~ you may not use this file except in compliance with the License.
+ ~ You may obtain a copy of the License at
+ ~
+ ~     https://youngmonkeys.org/licenses/ezyplatform-1.0.0.txt
+ ~
+ ~ Unless required by applicable law or agreed to in writing, software
+ ~ distributed under the License is distributed on an "AS IS" BASIS,
+ ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ ~ See the License for the specific language governing permissions and
+ ~ limitations under the License.
+-->
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${ezyLang ?: ezyDefaultLang}" th:dir="${ezyDir}">
+<head>
+    <th:block th:replace="~{payment-sandbox/fragments/common :: head('VNPAY')}"></th:block>
+    <link rel="stylesheet" href="/payment-sandbox/css/vnpay.css">
+</head>
+<body>
+<div th:replace="~{payment-sandbox/fragments/common :: ribbon}"></div>
+<div class="top"><div th:replace="~{payment-sandbox/fragments/common :: languages}"></div></div>
+<main class="card">
+    <div class="card-header">
+        <div><span class="gateway-name">PAYMENT GATEWAY</span><span th:replace="~{payment-sandbox/fragments/common :: wordmark('VNPAY')}"></span></div>
+    </div>
+    <div class="card-body">
+        <div class="error-icon">!</div>
+        <div class="error-title">[[#{error}]]</div>
+        <div class="error-message">[[${#messages.msg('vnpay_error_' + errorCode)}]]</div>
+        <div class="order-info"><div><span>[[#{error_code}]]</span><b>[[${errorCode}]]</b></div></div>
+    </div>
+    <div class="card-footer"><span>[[#{payment_sandbox}]]</span><span>SANDBOX</span></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!--
+ ~ Copyright 2026 youngmonkeys.org
+ ~
+ ~ Licensed under the ezyplatform, Version 1.0.0 (the "License");
+ ~ you may not use this file except in compliance with the License.
+ ~ You may obtain a copy of the License at
+ ~
+ ~     https://youngmonkeys.org/licenses/ezyplatform-1.0.0.txt
+ ~
+ ~ Unless required by applicable law or agreed to in writing, software
+ ~ distributed under the License is distributed on an "AS IS" BASIS,
+ ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ ~ See the License for the specific language governing permissions and
+ ~ limitations under the License.
+-->
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>[[${title}]] - [[#{sandbox}]]</title>
+    <link rel="stylesheet" href="/payment-sandbox/css/common.css">
+    <script src="/payment-sandbox/js/common.js"></script>
+</th:block>
+<div class="sandbox-ribbon" th:fragment="ribbon">[[#{payment_sandbox_ribbon}]]</div>
+<div class="lang-switch" th:fragment="languages">
+    <button type="button" data-lang="vi" onclick="paymentSandbox.changeLanguage('vi');">VI</button>
+    <button type="button" data-lang="en" onclick="paymentSandbox.changeLanguage('en');">EN</button>
+</div>
+<span th:fragment="wordmark(code)" class="wordmark" dir="ltr" th:classappend="${'wordmark-' + code.toLowerCase()}">
+    <th:block th:if="${code == 'VNPAY'}"><b>VN</b><i>PAY</i></th:block>
+    <th:block th:if="${code == 'PAYPAL'}"><b>Pay</b><i>Pal</i></th:block>
+    <th:block th:if="${code == 'SEPAY'}"><b>Se</b><i>Pay</i></th:block>
+    <th:block th:if="${code == 'PAY2S'}"><b>Pay</b><i>2S</i></th:block>
+    <th:block th:if="${code == 'PAYFS'}"><b>Pay</b><i>FS</i></th:block>
+</span>
+<script th:fragment="messages" th:inline="javascript">
+/*<![CDATA[*/
+paymentSandbox.messages = {
+    copied: /*[[#{copied}]]*/ '',
+    required: /*[[#{required}]]*/ '',
+    invalid: /*[[#{invalid}]]*/ '',
+    duplicated: /*[[#{duplicated}]]*/ '',
+    incorrect: /*[[#{incorrect}]]*/ '',
+    processed: /*[[#{transaction_already_processed}]]*/ '',
+    notFound: /*[[#{not_found}]]*/ '',
+    error: /*[[#{something_went_wrong}]]*/ ''
+};
+/*]]>*/
+</script>
+</body>
+</html>

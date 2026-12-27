@@ -1,0 +1,117 @@
+<!--
+ ~ Copyright 2026 youngmonkeys.org
+ ~
+ ~ Licensed under the ezyplatform, Version 1.0.0 (the "License");
+ ~ you may not use this file except in compliance with the License.
+ ~ You may obtain a copy of the License at
+ ~
+ ~     https://youngmonkeys.org/licenses/ezyplatform-1.0.0.txt
+ ~
+ ~ Unless required by applicable law or agreed to in writing, software
+ ~ distributed under the License is distributed on an "AS IS" BASIS,
+ ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ ~ See the License for the specific language governing permissions and
+ ~ limitations under the License.
+-->
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${ezyLang ?: ezyDefaultLang}" th:dir="${ezyDir}">
+<head>
+    <th:block th:replace="~{payment-sandbox/fragments/common :: head(#{sandbox_bank})}"></th:block>
+    <style>
+        :root { --accent: #1d4ed8; }
+        body { background: #e8edf5; }
+        .phone { max-width: 430px; margin: 24px auto; background: #f7f9fc; border-radius: 28px; overflow: hidden; box-shadow: 0 18px 50px rgba(15, 23, 42, .2); }
+        .phone-header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 22px; }
+        .phone-header h1 { font-size: 20px; margin: 10px 0 0; }
+        .phone-header .row { display: flex; justify-content: space-between; align-items: center; }
+        .phone-body { padding: 22px; }
+        .field input { background: #fff; }
+        .result { text-align: center; }
+        .result .icon { width: 66px; height: 66px; margin: 6px auto 12px; border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 34px; display: flex; align-items: center; justify-content: center; }
+        .result .amount { font-size: 26px; font-weight: 800; color: #1d4ed8; }
+        .notice { border-radius: 10px; padding: 11px 14px; margin: 16px 0; background: #dcfce7; color: #166534; }
+        .notice.failed { background: #fee2e2; color: #991b1b; }
+        .notice.not-sent { background: #fef3c7; color: #92400e; }
+    </style>
+</head>
+<body th:data-service-code="${service.toString()}">
+<div th:replace="~{payment-sandbox/fragments/common :: ribbon}"></div>
+<main class="phone">
+    <div class="phone-header">
+        <div class="row">
+            <strong>[[#{sandbox_bank}]]</strong>
+            <div th:replace="~{payment-sandbox/fragments/common :: languages}"></div>
+        </div>
+        <h1>[[#{bank_transfer_via_qr}]]</h1>
+    </div>
+    <div class="phone-body">
+        <form id="transferForm" novalidate>
+            <div class="field">
+                <label for="bankCode">[[#{bank}]]</label>
+                <input type="text" id="bankCode" name="bankCode" maxlength="120" dir="ltr">
+            </div>
+            <div class="field">
+                <label for="accountNumber">[[#{account_number}]]</label>
+                <input type="text" id="accountNumber" name="accountNumber" maxlength="30" dir="ltr">
+                <div class="field-error" data-error="accountNumber"></div>
+            </div>
+            <div class="field">
+                <label for="amount">[[#{amount_of_money}]] (VND)</label>
+                <input type="number" id="amount" name="amount" min="1" dir="ltr">
+                <div class="field-error" data-error="amount"></div>
+            </div>
+            <div class="field">
+                <label for="content">[[#{transfer_content}]]</label>
+                <input type="text" id="content" name="content" maxlength="500">
+                <div class="field-error" data-error="content"></div>
+            </div>
+            <button type="submit" class="button button-block" id="transferButton">[[#{transfer_money}]]</button>
+        </form>
+        <section class="result" id="result" hidden>
+            <div class="icon">✓</div>
+            <h2>[[#{transfer_successful}]]</h2>
+            <div class="amount" id="resultAmount" dir="ltr"></div>
+            <p class="value" id="resultContent"></p>
+            <p><code id="resultReferenceCode"></code></p>
+            <div class="notice" data-webhook="SUCCESS" hidden>[[#{webhook_success_notice}]]</div>
+            <div class="notice failed" data-webhook="FAILED" hidden>[[#{webhook_failed_notice}]]</div>
+            <div class="notice not-sent" data-webhook="NOT_SENT" hidden>[[#{webhook_url_has_not_been_configured}]]</div>
+            <button type="button" class="button button-block" onclick="window.close();">[[#{close}]]</button>
+        </section>
+    </div>
+</main>
+<script th:replace="~{payment-sandbox/fragments/common :: messages}"></script>
+<script src="/payment-sandbox/js/viet-qr.js"></script>
+<script>
+(function() {
+    var parameters = new URLSearchParams(window.location.search);
+    var transfer = vietQr.parse(parameters.get('qr'));
+    ['bankCode', 'accountNumber', 'amount', 'content'].forEach(function(name) {
+        paymentSandbox.byId(name).value = parameters.get(name) || transfer[name] || '';
+    });
+    paymentSandbox.byId('transferForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        paymentSandbox.clearErrors();
+        var form = this;
+        var data = paymentSandbox.formToObject(form);
+        data.serviceCode = document.body.dataset.serviceCode;
+        data.amount = data.amount || null;
+        paymentSandbox.withBusyButton(
+            paymentSandbox.byId('transferButton'),
+            paymentSandbox.request('POST', '/payment-sandbox/api/v1/bank-transfers', data).then(function(payment) {
+                form.hidden = true;
+                paymentSandbox.byId('result').hidden = false;
+                paymentSandbox.byId('resultAmount').textContent = payment.formattedAmount + ' ' + payment.currencyCode;
+                paymentSandbox.byId('resultContent').textContent = payment.content;
+                paymentSandbox.byId('resultReferenceCode').textContent = payment.referenceCode;
+                document.querySelectorAll('[data-webhook]').forEach(function(element) {
+                    element.hidden = element.dataset.webhook !== payment.webhookStatus;
+                });
+            })
+        );
+    });
+})();
+</script>
+</body>
+</html>

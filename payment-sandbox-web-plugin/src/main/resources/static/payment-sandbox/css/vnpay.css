@@ -1,0 +1,47 @@
+/*
+ * Copyright 2026 youngmonkeys.org
+ *
+ * Licensed under the ezyplatform, Version 1.0.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://youngmonkeys.org/licenses/ezyplatform-1.0.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+:root { --accent: #005baa; }
+body { background: #f4f5f7; min-height: 100vh; }
+.top { max-width: 700px; margin: auto; padding: 14px 16px 10px; display: flex; justify-content: flex-end; }
+.card { max-width: 700px; margin: 0 auto; background: #fff; border: 1px solid #e3e6ea; border-radius: 6px; box-shadow: 0 2px 10px rgba(0, 0, 0, .12); }
+.card-header, .card-footer { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; }
+.card-header { border-block-end: 1px solid #e8eaed; }
+.card-footer { border-block-start: 1px solid #e8eaed; color: #6b7280; font-size: 12px; }
+.gateway-name { font-size: 9px; font-weight: 700; color: #005baa; letter-spacing: 1px; display: block; }
+.card-body { padding: 26px 24px 32px; }
+.developed { text-align: center; font-size: 12px; padding: 22px; color: #4b5563; }
+.countdown { font-variant-numeric: tabular-nums; }
+.countdown b { background: #1f2937; color: #fff; border-radius: 4px; padding: 3px 6px; }
+h1 { text-align: center; font-size: 20px; margin: 0 0 20px; }
+.order-info { background: #f3f5f8; border-radius: 6px; padding: 14px 18px; margin-block-end: 22px; }
+.order-info div { display: flex; justify-content: space-between; gap: 20px; padding: 4px 0; }
+.order-info span { color: #5b6b86; }
+.order-info b { text-align: end; overflow-wrap: anywhere; }
+.order-info .total b { color: #005baa; font-size: 18px; }
+.method { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 14px; border: 1px solid #d9dee5; background: #fff; border-radius: 6px; padding: 18px; margin-block-end: 12px; text-align: start; font-weight: 600; }
+.method:hover { border-color: #005baa; background: #f5faff; }
+.method small { color: #005baa; font-weight: 700; }
+.steps { max-width: 430px; margin: auto; }
+.steps .buttons { display: flex; gap: 12px; }
+.steps .buttons .button { flex: 1; }
+.card-guide { background: #eef6ff; border: 1px dashed #9cc7ee; border-radius: 6px; padding: 10px 12px; font-size: 12px; margin-block-end: 16px; }
+.card-guide button { border: 0; background: none; color: #005baa; padding: 0; font-weight: 700; text-decoration: underline; }
+.qr { text-align: center; }
+#qrCode { display: inline-block; padding: 14px; border: 2px solid #005baa; border-radius: 10px; margin-block-end: 14px; min-height: 40px; }
+.error-icon { width: 58px; height: 58px; margin: 6px auto 8px; border-radius: 50%; background: #fdeaea; color: #d3232a; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; }
+.error-title { text-align: center; color: #d3232a; font-size: 18px; font-weight: 600; }
+.error-message { text-align: center; margin-block-end: 20px; }

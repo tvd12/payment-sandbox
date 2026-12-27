@@ -1,0 +1,91 @@
+<!--
+ ~ Copyright 2026 youngmonkeys.org
+ ~
+ ~ Licensed under the ezyplatform, Version 1.0.0 (the "License");
+ ~ you may not use this file except in compliance with the License.
+ ~ You may obtain a copy of the License at
+ ~
+ ~     https://youngmonkeys.org/licenses/ezyplatform-1.0.0.txt
+ ~
+ ~ Unless required by applicable law or agreed to in writing, software
+ ~ distributed under the License is distributed on an "AS IS" BASIS,
+ ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ ~ See the License for the specific language governing permissions and
+ ~ limitations under the License.
+-->
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${ezyLang ?: ezyDefaultLang}" th:dir="${ezyDir}">
+<head>
+    <th:block th:replace="~{payment-sandbox/fragments/common :: head(${service.displayName})}"></th:block>
+    <link rel="stylesheet" href="/payment-sandbox/css/auth.css">
+</head>
+<body th:class="${'theme-' + service.lowerCaseName}" th:data-service="${service.lowerCaseName}">
+<div th:replace="~{payment-sandbox/fragments/common :: ribbon}"></div>
+<div class="auth-top">
+    <div th:replace="~{payment-sandbox/fragments/common :: languages}"></div>
+</div>
+<main class="auth">
+    <aside class="auth-aside">
+        <h2>[[#{bank_balance_changes_in_real_time}]]</h2>
+        <p>[[${#messages.msg('payment_sandbox_' + service.lowerCaseName + '_description')}]]</p>
+    </aside>
+    <section class="auth-card">
+        <span th:replace="~{payment-sandbox/fragments/common :: wordmark(${service.toString()})}"></span>
+        <h1>[[${registration ? #messages.msg('register_test_account') : #messages.msg('login_to_test_account')}]]</h1>
+        <p class="guide">[[#{do_not_use_real_password}]]</p>
+        <form id="authForm" th:data-registration="${registration}" novalidate>
+            <th:block th:if="${registration}">
+                <div class="field">
+                    <label for="displayName">[[#{website_or_shop_name}]]</label>
+                    <input type="text" id="displayName" name="displayName" maxlength="120" autocomplete="off">
+                    <div class="field-error" data-error="displayName"></div>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" maxlength="120" placeholder="test@example.com" autocomplete="off">
+                    <div class="field-error" data-error="email"></div>
+                </div>
+            </th:block>
+            <div class="field" th:unless="${registration}">
+                <label for="username">Email / [[#{username}]]</label>
+                <input type="text" id="username" name="username" maxlength="120" autocomplete="off">
+            </div>
+            <div class="field">
+                <label for="password">[[#{password}]]</label>
+                <input type="password" id="password" name="password" maxlength="128" autocomplete="off">
+                <div class="field-guide" th:if="${registration}">[[#{password_at_least_6_characters}]]</div>
+                <div class="field-error" data-error="password"></div>
+                <div class="field-error" data-error="account"></div>
+            </div>
+            <button type="submit" class="button button-block" id="submitButton">[[${registration ? #messages.msg('register') : #messages.msg('login')}]]</button>
+        </form>
+        <p class="auth-switch">
+            <a th:if="${registration}" th:href="@{${'/payment-sandbox/portal/' + service.lowerCaseName + '/login'}(lang=${ezyLang ?: ezyDefaultLang})}">[[#{already_have_an_account}]]</a>
+            <a th:unless="${registration}" th:href="@{${'/payment-sandbox/portal/' + service.lowerCaseName + '/register'}(lang=${ezyLang ?: ezyDefaultLang})}">[[#{create_a_new_account}]]</a>
+        </p>
+    </section>
+</main>
+<script th:replace="~{payment-sandbox/fragments/common :: messages}"></script>
+<script>
+paymentSandbox.byId('authForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+    paymentSandbox.clearErrors();
+    var service = document.body.dataset.service;
+    var action = this.dataset.registration === 'true' ? 'register' : 'login';
+    paymentSandbox.withBusyButton(
+        paymentSandbox.byId('submitButton'),
+        paymentSandbox.request(
+            'POST',
+            '/payment-sandbox/api/v1/portal/' + service + '/' + action,
+            paymentSandbox.formToObject(this)
+        ).then(function() {
+            window.location = paymentSandbox.withLanguage(
+                '/payment-sandbox/portal/' + service + '/dashboard'
+            );
+        })
+    );
+});
+</script>
+</body>
+</html>

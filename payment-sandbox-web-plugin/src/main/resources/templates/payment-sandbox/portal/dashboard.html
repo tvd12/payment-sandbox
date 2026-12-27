@@ -1,0 +1,228 @@
+<!--
+ ~ Copyright 2026 youngmonkeys.org
+ ~
+ ~ Licensed under the ezyplatform, Version 1.0.0 (the "License");
+ ~ you may not use this file except in compliance with the License.
+ ~ You may obtain a copy of the License at
+ ~
+ ~     https://youngmonkeys.org/licenses/ezyplatform-1.0.0.txt
+ ~
+ ~ Unless required by applicable law or agreed to in writing, software
+ ~ distributed under the License is distributed on an "AS IS" BASIS,
+ ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ ~ See the License for the specific language governing permissions and
+ ~ limitations under the License.
+-->
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${ezyLang ?: ezyDefaultLang}" th:dir="${ezyDir}">
+<head>
+    <th:block th:replace="~{payment-sandbox/fragments/common :: head(${service.displayName})}"></th:block>
+    <link rel="stylesheet" href="/payment-sandbox/css/dashboard.css">
+</head>
+<body th:class="${'theme-' + service.lowerCaseName}" th:data-service="${service.lowerCaseName}" th:with="code=${service.toString()}">
+<div th:replace="~{payment-sandbox/fragments/common :: ribbon}"></div>
+<div class="layout">
+    <nav class="sidebar">
+        <span th:replace="~{payment-sandbox/fragments/common :: wordmark(${code})}"></span>
+        <a href="#overview" data-tab="overview">[[#{overview}]]</a>
+        <a href="#transactions" data-tab="transactions">[[#{transactions}]]</a>
+        <a href="#bank" data-tab="bank" th:if="${service.bankTransferService}">[[#{bank_accounts}]]</a>
+        <a href="#integration" data-tab="integration">[[${code == 'PAYPAL' ? 'Apps and Credentials' : #messages.msg('integration_settings')}]]</a>
+    </nav>
+    <div>
+        <div class="topbar">
+            <span class="merchant-name value">[[${merchant.displayName}]]</span>
+            <div th:replace="~{payment-sandbox/fragments/common :: languages}"></div>
+            <span class="value">[[${merchant.username}]]</span>
+            <button type="button" class="button button-small button-outline" onclick="dashboard.logout();">[[#{logout}]]</button>
+        </div>
+        <main class="content">
+            <section data-panel="overview">
+                <h1>[[#{overview}]]</h1>
+                <div class="panel">
+                    <h2>[[#{getting_started}]]</h2>
+                    <ol>
+                        <th:block th:if="${service.bankTransferService}">
+                            <li>[[#{link_bank_account_step}]]</li>
+                            <li>[[#{configure_webhook_step}]]</li>
+                            <li>[[#{copy_keys_step}]]</li>
+                            <li>[[#{simulate_bank_transfer_step}]]</li>
+                        </th:block>
+                        <th:block th:if="${code == 'VNPAY'}">
+                            <li>[[#{copy_vnpay_keys_step}]]</li>
+                            <li>[[#{configure_ipn_step}]]</li>
+                            <li>[[#{create_vnpay_payment_step}]]</li>
+                        </th:block>
+                        <th:block th:if="${code == 'PAYPAL'}">
+                            <li>[[#{copy_paypal_keys_step}]]</li>
+                            <li>[[#{create_paypal_order_step}]]</li>
+                        </th:block>
+                    </ol>
+                </div>
+                <form class="panel" id="testTransactionForm" th:if="${service.bankTransferService}" novalidate>
+                    <h2>[[#{simulate_transaction}]]</h2>
+                    <p>[[#{simulate_transaction_guide}]]</p>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="amount">[[#{amount_of_money}]] (VND)</label>
+                            <input type="number" id="amount" name="amount" min="1" value="10000">
+                            <div class="field-error" data-error="amount"></div>
+                        </div>
+                        <div class="field">
+                            <label for="transferContent">[[#{transfer_content}]]</label>
+                            <input type="text" id="transferContent" name="content" maxlength="500" placeholder="PAYUser1Order2">
+                            <div class="field-error" data-error="content"></div>
+                        </div>
+                    </div>
+                    <button type="submit" class="button" id="testTransactionButton">[[#{simulate_transaction}]]</button>
+                </form>
+                <div class="panel" th:if="${code == 'VNPAY'}">
+                    <h2>[[#{test_cards}]]</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>[[#{card_number}]]</th><th>[[#{issue_date}]]</th><th>OTP</th><th>vnp_ResponseCode</th></tr></thead>
+                            <tbody>
+                            <tr th:each="card : ${testCards}">
+                                <td><code dir="ltr">[[${card.number}]]</code></td>
+                                <td><code dir="ltr">[[${card.date}]]</code></td>
+                                <td><code>123456</code></td>
+                                <td><code>[[${card.responseCode}]]</code></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <section data-panel="transactions" hidden>
+                <h1>[[#{transactions}]]</h1>
+                <div class="panel">
+                    <button type="button" class="button button-small button-outline" onclick="dashboard.loadTransactions(true);">[[#{reload}]]</button>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>[[#{time}]]</th>
+                                <th>[[#{amount_of_money}]]</th>
+                                <th>[[#{content}]]</th>
+                                <th>[[#{status}]]</th>
+                                <th>Webhook</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody id="transactionRows"></tbody>
+                        </table>
+                    </div>
+                    <div class="empty" id="transactionEmpty" hidden>[[#{no_transactions_yet}]]</div>
+                    <button type="button" class="button button-outline" id="loadMoreButton" hidden onclick="dashboard.loadTransactions(false);">[[#{load_more}]]</button>
+                </div>
+            </section>
+            <form id="settingsForm" novalidate>
+                <section data-panel="bank" hidden th:if="${service.bankTransferService}">
+                    <h1>[[#{bank_accounts}]]</h1>
+                    <div class="panel">
+                        <p>[[#{link_bank_account_guide}]]</p>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="bankCode">[[#{bank}]]</label>
+                                <select id="bankCode" name="bankCode">
+                                    <option th:each="bank : ${bankCodes}"
+                                            th:value="${bank}" th:text="${bank}" th:selected="${bank == merchant.bankCode}"></option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="accountNumber">[[#{account_number}]]</label>
+                                <input type="text" id="accountNumber" name="accountNumber" maxlength="30" th:value="${merchant.accountNumber}">
+                                <div class="field-error" data-error="accountNumber"></div>
+                            </div>
+                            <div class="field">
+                                <label for="accountName">[[#{account_owner}]]</label>
+                                <input type="text" id="accountName" name="accountName" maxlength="120" th:value="${merchant.accountName}">
+                                <div class="field-error" data-error="accountName"></div>
+                            </div>
+                        </div>
+                        <button type="submit" class="button">[[#{save}]]</button>
+                    </div>
+                </section>
+                <section data-panel="integration" hidden>
+                    <h1>[[${code == 'PAYPAL' ? 'Apps and Credentials' : #messages.msg('integration_settings')}]]</h1>
+                    <div class="panel">
+                        <h2>[[#{connection_information}]]</h2>
+                        <div class="key-row" th:if="${merchant.clientKey != null}">
+                            <strong>[[${code == 'VNPAY' ? 'vnp_TmnCode' : (code == 'PAYPAL' ? 'Client ID' : 'Client API Key')}]]</strong>
+                            <code id="clientKey" dir="ltr">[[${merchant.clientKey}]]</code>
+                            <button type="button" class="button button-small button-outline" onclick="dashboard.copyText('clientKey');">[[#{copy}]]</button>
+                        </div>
+                        <div class="key-row">
+                            <strong>[[${code == 'VNPAY' ? 'vnp_HashSecret' : (code == 'PAYPAL' ? 'Secret' : (code == 'PAYFS' ? 'Webhook Secret' : 'API Key'))}]]</strong>
+                            <code id="secretKey" dir="ltr">••••••••••••••••</code>
+                            <span class="key-actions">
+                                <button type="button" class="button button-small button-outline" onclick="dashboard.toggleSecretKey();">[[#{show_or_hide}]]</button>
+                                <button type="button" class="button button-small button-outline" onclick="paymentSandbox.copy(dashboard.secretKey);">[[#{copy}]]</button>
+                                <button type="button" class="button button-small button-outline" onclick="dashboard.regenerateSecretKey();">[[#{regenerate}]]</button>
+                            </span>
+                        </div>
+                        <div class="key-row" th:if="${merchant.serviceUrl != null}">
+                            <strong>vnp_Url</strong>
+                            <code id="serviceUrl" dir="ltr">[[${merchant.serviceUrl}]]</code>
+                            <button type="button" class="button button-small button-outline" onclick="dashboard.copyText('serviceUrl');">[[#{copy}]]</button>
+                        </div>
+                        <div class="key-row" th:if="${merchant.serviceApiUrl != null}">
+                            <strong>API URL</strong>
+                            <code id="serviceApiUrl" dir="ltr">[[${merchant.serviceApiUrl}]]</code>
+                            <button type="button" class="button button-small button-outline" onclick="dashboard.copyText('serviceApiUrl');">[[#{copy}]]</button>
+                        </div>
+                        <div class="key-row" th:if="${code == 'PAYPAL'}">
+                            <strong>JS SDK</strong>
+                            <code id="sdkUrl" dir="ltr">[[${merchant.serviceApiUrl.substring(0, merchant.serviceApiUrl.lastIndexOf('/')) + '/js/paypal-sdk.js'}]]</code>
+                            <button type="button" class="button button-small button-outline" onclick="dashboard.copyText('sdkUrl');">[[#{copy}]]</button>
+                        </div>
+                    </div>
+                    <div class="panel" th:if="${code != 'PAYPAL'}">
+                        <h2>[[${code == 'VNPAY' ? 'IPN URL' : 'WebHooks'}]]</h2>
+                        <div class="field">
+                            <label for="webhookUrl">URL</label>
+                            <input type="url" id="webhookUrl" name="webhookUrl" maxlength="1000" dir="ltr" th:value="${merchant.webhookUrl}" th:placeholder="${merchant.defaultWebhookUrl}">
+                            <div class="field-guide">[[#{webhook_url_guide}]] <code dir="ltr">[[${merchant.defaultWebhookUrl}]]</code></div>
+                            <div class="field-error" data-error="webhookUrl"></div>
+                        </div>
+                        <button type="submit" class="button">[[#{save}]]</button>
+                    </div>
+                </section>
+            </form>
+        </main>
+    </div>
+</div>
+<script th:replace="~{payment-sandbox/fragments/common :: messages}"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+var dashboard = {
+    secretKey: /*[[${merchant.secretKey}]]*/ '',
+    messages: {
+        saved: /*[[#{saved_successfully}]]*/ '',
+        regenerate: /*[[#{regenerate_key_confirmation}]]*/ '',
+        resend: /*[[#{resend_webhook}]]*/ '',
+        details: /*[[#{details}]]*/ '',
+        request: /*[[#{sent_data}]]*/ '',
+        response: /*[[#{received_response}]]*/ '',
+        orderCode: /*[[#{order_code}]]*/ '',
+        noWebhook: /*[[#{webhook_url_has_not_been_configured}]]*/ '',
+        statuses: {
+            CREATED: /*[[#{waiting_for_payment}]]*/ '',
+            APPROVED: /*[[#{approved}]]*/ '',
+            COMPLETED: /*[[#{paid_successfully}]]*/ '',
+            FAILED: /*[[#{failed}]]*/ '',
+            CANCELLED: /*[[#{cancelled}]]*/ '',
+            EXPIRED: /*[[#{expired}]]*/ '',
+            REFUNDED: /*[[#{refunded}]]*/ '',
+            NOT_SENT: /*[[#{not_sent}]]*/ '',
+            SUCCESS: /*[[#{success}]]*/ ''
+        }
+    }
+};
+/*]]>*/
+</script>
+<script src="/payment-sandbox/js/dashboard.js"></script>
+</body>
+</html>

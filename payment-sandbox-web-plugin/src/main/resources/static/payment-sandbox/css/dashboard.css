@@ -1,0 +1,70 @@
+/*
+ * Copyright 2026 youngmonkeys.org
+ *
+ * Licensed under the ezyplatform, Version 1.0.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://youngmonkeys.org/licenses/ezyplatform-1.0.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+body { min-height: 100vh; background: var(--page); }
+.layout { display: grid; grid-template-columns: 248px 1fr; min-height: calc(100vh - 31px); }
+.sidebar { background: var(--side); color: var(--side-text); padding: 20px 14px; border-inline-end: 1px solid var(--line, #e5e7eb); }
+.sidebar .wordmark { display: block; padding: 0 10px 20px; font-size: 27px; }
+.sidebar a { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-block-end: 3px; font-weight: 500; }
+.sidebar a:hover { background: var(--side-hover); }
+.sidebar a.active { background: var(--side-active); color: var(--side-active-text); }
+.topbar { display: flex; justify-content: flex-end; align-items: center; gap: 14px; background: var(--top, #fff); color: var(--top-text, inherit); padding: 12px 26px; border-block-end: 1px solid #e5e7eb; }
+.topbar .merchant-name { margin-inline-end: auto; font-weight: 700; }
+.content { padding: 26px; max-width: 1180px; }
+.content h1 { font-size: 22px; margin: 0 0 18px; }
+.panel { background: #fff; border: 1px solid #e5e7eb; border-radius: var(--radius, 10px); padding: 22px; margin-block-end: 20px; }
+.panel h2 { font-size: 16px; margin: 0 0 14px; }
+.panel p { margin: 0 0 12px; color: #4b5563; }
+.panel ol { margin: 0; padding-inline-start: 20px; }
+.panel li { margin-block-end: 8px; }
+.key-row { display: grid; grid-template-columns: 190px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-block-end: 1px solid #f0f1f3; }
+.key-row:last-of-type { border: 0; }
+.key-actions { display: flex; gap: 6px; }
+.table-wrapper { overflow-x: auto; }
+.button + .table-wrapper { margin-block-start: 14px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: start; font-size: 12px; color: #6b7280; background: #f9fafb; }
+th, td { padding: 11px 10px; border-block-end: 1px solid #eef0f2; vertical-align: top; }
+td.amount { font-weight: 700; color: #16803c; white-space: nowrap; }
+.badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; background: #e5e7eb; color: #374151; white-space: nowrap; }
+.badge-success { background: #dcfce7; color: #166534; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.empty { text-align: center; color: #6b7280; padding: 34px; }
+.detail { background: #f9fafb; }
+.detail pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 12px; background: #111827; color: #d1fae5; border-radius: 8px; padding: 12px; font-size: 12px; direction: ltr; text-align: start; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.theme-sepay { --accent: #3b82f6; --page: #f4f7fc; --side: #2d6fd3; --side-text: #e6efff; --side-hover: rgba(255, 255, 255, .1); --side-active: rgba(255, 255, 255, .2); --side-active-text: #fff; --line: transparent; font-family: Poppins, Inter, "Segoe UI", Arial, sans-serif; }
+.theme-sepay .sidebar .wordmark b, .theme-sepay .sidebar .wordmark i { color: #fff; }
+.theme-pay2s { --accent: #2e8b57; --page: #edf2f5; --side: #fff; --side-text: #3b4a45; --side-hover: #eef7f2; --side-active: #2e8b57; --side-active-text: #fff; --radius: 4px; font-family: Roboto, Arial, sans-serif; }
+.theme-pay2s .layout { border-block-start: 4px solid #2e8b57; }
+.theme-pay2s .button { border-radius: 4px; text-transform: uppercase; }
+.theme-payfs { --accent: #e4571b; --page: #f6f7f9; --side: #fff; --side-text: #474b54; --side-hover: #f6f7f9; --side-active: #fff0e9; --side-active-text: #c8440f; --radius: 16px; }
+.theme-vnpay { --accent: #005baa; --page: #f4f6f8; --side: #fff; --side-text: #37474f; --side-hover: #edf4fb; --side-active: #e3effa; --side-active-text: #005baa; --top: #005baa; --top-text: #fff; --radius: 4px; }
+.theme-vnpay .topbar .button, .theme-paypal .topbar .button { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
+.theme-paypal { --accent: #0070ba; --page: #faf8f5; --side: #fff; --side-text: #2c2e2f; --side-hover: #f5f7fa; --side-active: #fff; --side-active-text: #0070ba; --top: #001435; --top-text: #fff; --radius: 12px; }
+.theme-paypal .sidebar a.active { box-shadow: inset 3px 0 0 #0070ba; border-radius: 0; }
+[dir="rtl"] .theme-paypal .sidebar a.active { box-shadow: inset -3px 0 0 #0070ba; }
+.theme-paypal .content .button { border-radius: 999px; }
+@media (max-width: 800px) {
+    .layout { display: block; }
+    .sidebar { display: flex; overflow-x: auto; align-items: center; padding: 8px; }
+    .sidebar .wordmark { padding: 0 10px; }
+    .sidebar a { white-space: nowrap; margin: 0; }
+    .content { padding: 16px; }
+    .form-grid { display: block; }
+    .key-row { grid-template-columns: 1fr; gap: 4px; }
+}

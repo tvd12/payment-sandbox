@@ -1,0 +1,45 @@
+/*
+ * Copyright 2026 youngmonkeys.org
+ *
+ * Licensed under the ezyplatform, Version 1.0.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://youngmonkeys.org/licenses/ezyplatform-1.0.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+body { min-height: 100vh; background: var(--page); display: flex; flex-direction: column; }
+.auth-top { display: flex; justify-content: flex-end; padding: 16px 24px; }
+.auth { flex: 1; display: flex; align-items: center; justify-content: center; gap: 72px; padding: 16px 20px 60px; }
+.auth-card { background: #fff; width: 100%; max-width: 430px; border-radius: var(--radius, 12px); padding: 36px; box-shadow: var(--shadow, 0 10px 34px rgba(15, 23, 42, .09)); }
+.auth-card .wordmark { font-size: 32px; display: block; margin-block-end: 20px; }
+.auth-card h1 { font-size: 22px; margin: 0 0 6px; }
+.auth-card .guide { color: #6b7280; margin: 0 0 22px; }
+.auth-switch { text-align: center; margin: 18px 0 0; }
+.auth-switch a { color: var(--accent); font-weight: 600; }
+.auth-aside { display: none; max-width: 440px; }
+.auth-aside h2 { font-size: 36px; line-height: 1.2; margin: 0 0 14px; }
+.auth-aside p { font-size: 16px; opacity: .85; }
+.theme-vnpay { --accent: #005baa; --page: #f4f6f8; --radius: 6px; }
+.theme-vnpay .auth-card { border-block-start: 4px solid #ed1c24; }
+.theme-paypal { --accent: #0070ba; --page: #fff; --radius: 6px; --shadow: none; }
+.theme-paypal .auth-card { border: 1px solid #eaeced; }
+.theme-paypal .auth-card .wordmark, .theme-paypal .auth-card h1, .theme-paypal .auth-card .guide { text-align: center; }
+.theme-paypal .button { border-radius: 999px; padding-block: 12px; }
+.theme-paypal .field input { padding: 14px 12px; border-color: #909191; border-radius: 4px; }
+.theme-sepay { --accent: #2d6fd3; --page: #edf2fb; font-family: Poppins, Inter, "Segoe UI", Arial, sans-serif; }
+.theme-pay2s { --accent: #2e8b57; --page: #edf2f5; --radius: 4px; font-family: Roboto, Arial, sans-serif; }
+.theme-pay2s .auth-top { border-block-start: 4px solid #2e8b57; }
+.theme-pay2s .button { text-transform: uppercase; border-radius: 4px; }
+.theme-payfs { --accent: #e4571b; --page: #f6f7f9; --radius: 18px; }
+.theme-payfs .button { border-radius: 10px; }
+@media (min-width: 960px) {
+    .theme-payfs .auth-aside, .theme-sepay .auth-aside { display: block; }
+    .theme-sepay .auth-aside { color: #1d4186; }
+}

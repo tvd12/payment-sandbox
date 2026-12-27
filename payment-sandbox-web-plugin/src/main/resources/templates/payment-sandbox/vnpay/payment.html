@@ -1,0 +1,117 @@
+<!--
+ ~ Copyright 2026 youngmonkeys.org
+ ~
+ ~ Licensed under the ezyplatform, Version 1.0.0 (the "License");
+ ~ you may not use this file except in compliance with the License.
+ ~ You may obtain a copy of the License at
+ ~
+ ~     https://youngmonkeys.org/licenses/ezyplatform-1.0.0.txt
+ ~
+ ~ Unless required by applicable law or agreed to in writing, software
+ ~ distributed under the License is distributed on an "AS IS" BASIS,
+ ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ ~ See the License for the specific language governing permissions and
+ ~ limitations under the License.
+-->
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${ezyLang ?: ezyDefaultLang}" th:dir="${ezyDir}">
+<head>
+    <th:block th:replace="~{payment-sandbox/fragments/common :: head('VNPAY')}"></th:block>
+    <link rel="stylesheet" href="/payment-sandbox/css/vnpay.css">
+</head>
+<body th:data-token="${payment.transactionCode}" th:data-created-at="${payment.createdAt}">
+<div th:replace="~{payment-sandbox/fragments/common :: ribbon}"></div>
+<div class="top"><div th:replace="~{payment-sandbox/fragments/common :: languages}"></div></div>
+<main class="card">
+    <div class="card-header">
+        <div><span class="gateway-name">PAYMENT GATEWAY</span><span th:replace="~{payment-sandbox/fragments/common :: wordmark('VNPAY')}"></span></div>
+        <div class="countdown">[[#{payment_expires_in}]] <b id="countdown" dir="ltr">15:00</b></div>
+    </div>
+    <div class="card-body">
+        <div class="order-info">
+            <div class="total"><span>[[#{amount_to_pay}]]</span><b dir="ltr">[[${payment.formattedAmount}]] VND</b></div>
+            <div><span>[[#{order_code}]]</span><b class="value">[[${payment.orderCode}]]</b></div>
+            <div><span>[[#{content}]]</span><b class="value">[[${payment.content}]]</b></div>
+            <div><span>[[#{merchant_name}]]</span><b class="value">[[${payment.merchantName}]]</b></div>
+        </div>
+
+        <section data-step="methods">
+            <h1>[[#{choose_a_payment_method}]]</h1>
+            <button type="button" class="method" onclick="vnpay.showStep('qr');"><span>[[#{pay_with_vnpay_qr_app}]]</span><small>QR</small></button>
+            <button type="button" class="method" onclick="vnpay.chooseCard(false);"><span>[[#{domestic_card_and_bank_account}]]</span><small>NCB</small></button>
+            <button type="button" class="method" onclick="vnpay.chooseCard(true);"><span>[[#{international_payment_card}]]</span><small>VISA</small></button>
+            <button type="button" class="button button-block button-outline" onclick="vnpay.cancel(false);">[[#{cancel_transaction}]]</button>
+        </section>
+
+        <section class="steps qr" data-step="qr" hidden>
+            <h1>[[#{scan_qr_code_to_pay}]]</h1>
+            <div id="qrCode"></div>
+            <p>[[#{vnpay_qr_sandbox_guide}]]</p>
+            <div class="buttons">
+                <button type="button" class="button button-outline" onclick="vnpay.showStep('methods');">[[#{go_back}]]</button>
+                <button type="button" class="button" id="qrButton">[[#{simulate_qr_payment}]]</button>
+            </div>
+        </section>
+
+        <form class="steps" data-step="card" id="cardForm" hidden novalidate>
+            <h1 id="cardTitle"></h1>
+            <div class="card-guide">
+                [[#{only_test_cards_are_accepted}]]
+                <button type="button" onclick="vnpay.fillTestCard();">[[#{fill_test_card}]]</button>
+            </div>
+            <div class="field">
+                <label for="cardNumber">[[#{card_number}]]</label>
+                <input type="text" id="cardNumber" inputmode="numeric" maxlength="23" dir="ltr" autocomplete="off">
+                <div class="field-error" data-error="cardNumber"></div>
+            </div>
+            <div class="field">
+                <label for="cardHolder">[[#{card_holder_name}]]</label>
+                <input type="text" id="cardHolder" maxlength="50" dir="ltr" autocomplete="off" placeholder="NGUYEN VAN A">
+            </div>
+            <div class="field">
+                <label for="cardDate" id="cardDateLabel"></label>
+                <input type="text" id="cardDate" maxlength="5" placeholder="MM/YY" dir="ltr" autocomplete="off">
+                <div class="field-error" data-error="cardDate"></div>
+            </div>
+            <div class="buttons">
+                <button type="button" class="button button-outline" onclick="vnpay.showStep('methods');">[[#{go_back}]]</button>
+                <button type="submit" class="button" id="cardButton">[[#{continue_payment}]]</button>
+            </div>
+        </form>
+
+        <form class="steps" data-step="otp" id="otpForm" hidden novalidate>
+            <h1>[[#{otp_verification}]]</h1>
+            <div class="card-guide">[[#{test_otp_guide}]] <b>123456</b></div>
+            <div class="field">
+                <label for="otp">[[#{enter_otp}]]</label>
+                <input type="text" id="otp" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="off">
+                <div class="field-error" data-error="otp"></div>
+            </div>
+            <div class="buttons">
+                <button type="button" class="button button-outline" onclick="vnpay.cancel(false);">[[#{cancel_transaction}]]</button>
+                <button type="submit" class="button" id="otpButton">[[#{pay_now}]]</button>
+            </div>
+        </form>
+    </div>
+    <div class="card-footer"><span>[[#{payment_sandbox}]]</span><span>SANDBOX</span></div>
+</main>
+<div class="developed">[[#{payment_sandbox_not_affiliated}]]</div>
+<script th:replace="~{payment-sandbox/fragments/common :: messages}"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+var vnpay = {
+    messages: {
+        domesticCard: /*[[#{domestic_card_and_bank_account}]]*/ '',
+        internationalCard: /*[[#{international_payment_card}]]*/ '',
+        issueDate: /*[[#{issue_date}]]*/ '',
+        expirationDate: /*[[#{expiration_date}]]*/ '',
+        cancel: /*[[#{cancel_transaction_confirmation}]]*/ ''
+    }
+};
+/*]]>*/
+</script>
+<script src="/ecommerce/js/qrcode.min.js"></script>
+<script src="/payment-sandbox/js/vnpay.js"></script>
+</body>
+</html>
