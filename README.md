@@ -37,6 +37,10 @@ PayFS, Pay2S và SePay cần chọn ngân hàng trong cài đặt dịch vụ th
 - VNPAY: chọn thẻ nội địa, bấm "Điền thẻ thử", OTP `123456`. Các thẻ báo lỗi (không đủ số dư, bị khoá, chưa kích hoạt...) có trong trang quản lý.
 - PayPal: bấm nút PayPal ở trang thanh toán, đăng nhập bằng người mua điền sẵn và xác nhận. PayPal không hỗ trợ VND, đơn hàng phải dùng tiền tệ PayPal hỗ trợ như USD.
 
+### Trả công nợ giao hàng (ezydelivery)
+
+Khi khách còn nợ, màn tạo yêu cầu giao hàng (`/account/shipping-requests`) hiện mã QR trả nợ. Dưới mã QR có các nút **Thanh toán thử (Sandbox) - PAYFS / PAY2S / SEPAY** (chỉ hiện cổng có số tài khoản khớp với mã QR). Bấm một nút để mở app ngân hàng giả lập rồi chuyển tiền; webhook về thì công nợ được trừ.
+
 ### Thử huỷ và lỗi
 
 - PayFS, Pay2S, SePay: trong app ngân hàng giả lập có nút "Từ chối", "Chuyển tiền thất bại" (không gửi webhook, đơn vẫn chờ thanh toán), "Chuyển thiếu một nửa" và "Sai nội dung chuyển khoản" (điền sẵn vào form, sau đó bấm "Chuyển tiền"), "Webhook sai khoá" (website phải từ chối), "Gửi webhook hai lần" (đơn chỉ được ghi nhận một lần).

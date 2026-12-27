@@ -46,7 +46,8 @@ public class WebPaymentSandboxCheckoutDecorator implements ViewDecorator {
                 Arrays.asList(
                     "checkout/sepay",
                     "checkout/pay2s",
-                    "checkout/payfs"
+                    "checkout/payfs",
+                    "account/shipping-requests"
                 )
             )
         );
