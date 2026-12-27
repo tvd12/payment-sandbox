@@ -22,7 +22,7 @@ import org.youngmonkeys.payment.sandbox.constant.PaymentSandboxServiceCode;
 import org.youngmonkeys.payment.sandbox.entity.PaymentSandboxMerchantStatus;
 
 @Getter
-@Builder
+@Builder(toBuilder = true)
 public class PaymentSandboxMerchantModel {
     private long id;
     private String serviceCode;

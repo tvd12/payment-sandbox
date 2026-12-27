@@ -18,6 +18,7 @@ package org.youngmonkeys.payment.sandbox.web.model;
 
 import lombok.Builder;
 import lombok.Getter;
+import org.youngmonkeys.payment.sandbox.web.constant.WebPaymentSandboxBankTransferScenario;
 
 import java.math.BigDecimal;
 
@@ -28,4 +29,5 @@ public class WebPaymentSandboxBankTransferModel {
     private String accountNumber;
     private BigDecimal amount;
     private String content;
+    private WebPaymentSandboxBankTransferScenario scenario;
 }

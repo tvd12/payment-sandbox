@@ -18,11 +18,11 @@ package org.youngmonkeys.payment.sandbox.web.controller.service;
 
 import com.tvd12.ezyhttp.server.core.annotation.Service;
 import lombok.AllArgsConstructor;
-import org.youngmonkeys.payment.sandbox.entity.PaymentSandboxTransactionStatus;
 import org.youngmonkeys.payment.sandbox.model.AddPaymentSandboxTransactionModel;
 import org.youngmonkeys.payment.sandbox.model.PaymentSandboxMerchantModel;
 import org.youngmonkeys.payment.sandbox.model.PaymentSandboxTransactionModel;
 import org.youngmonkeys.payment.sandbox.util.PaymentSandboxCodes;
+import org.youngmonkeys.payment.sandbox.web.constant.WebPaymentSandboxBankTransferScenario;
 import org.youngmonkeys.payment.sandbox.web.controller.decorator.WebPaymentSandboxModelDecorator;
 import org.youngmonkeys.payment.sandbox.web.model.WebPaymentSandboxBankTransferModel;
 import org.youngmonkeys.payment.sandbox.web.response.WebPaymentSandboxPaymentResponse;
@@ -39,6 +39,7 @@ public class WebPaymentSandboxBankTransferControllerService {
 
     private static final int TRANSACTION_CODE_LENGTH = 24;
     private static final int REFERENCE_CODE_LENGTH = 14;
+    private static final int INVALID_SECRET_KEY_LENGTH = 32;
 
     public WebPaymentSandboxPaymentResponse transfer(
         PaymentSandboxMerchantModel merchant,
@@ -72,12 +73,43 @@ public class WebPaymentSandboxBankTransferControllerService {
                     .bankCode(model.getBankCode())
                     .accountNumber(model.getAccountNumber())
                     .status(
-                        PaymentSandboxTransactionStatus.COMPLETED.toString()
+                        model.getScenario().getTransactionStatus().toString()
                     )
                     .build()
             );
         return modelDecorator.decoratePayment(
-            webhookService.sendWebhook(merchant, transaction)
+            sendWebhook(merchant, transaction, model.getScenario())
         );
+    }
+
+    private PaymentSandboxTransactionModel sendWebhook(
+        PaymentSandboxMerchantModel merchant,
+        PaymentSandboxTransactionModel transaction,
+        WebPaymentSandboxBankTransferScenario scenario
+    ) throws Exception {
+        switch (scenario) {
+            case REJECTED:
+            case FAILED:
+                return transaction;
+            case INVALID_SIGNATURE:
+                return webhookService.sendWebhook(
+                    merchant
+                        .toBuilder()
+                        .secretKey(
+                            PaymentSandboxCodes.randomUpperCaseCode(
+                                INVALID_SECRET_KEY_LENGTH
+                            )
+                        )
+                        .build(),
+                    transaction
+                );
+            case DUPLICATE_WEBHOOK:
+                return webhookService.sendWebhook(
+                    merchant,
+                    webhookService.sendWebhook(merchant, transaction)
+                );
+            default:
+                return webhookService.sendWebhook(merchant, transaction);
+        }
     }
 }

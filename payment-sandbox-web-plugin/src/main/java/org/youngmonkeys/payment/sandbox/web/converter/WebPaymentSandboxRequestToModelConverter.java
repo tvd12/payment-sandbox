@@ -20,6 +20,7 @@ import com.tvd12.ezyfox.bean.annotation.EzySingleton;
 import org.youngmonkeys.payment.sandbox.constant.PaymentSandboxServiceCode;
 import org.youngmonkeys.payment.sandbox.model.AddPaymentSandboxMerchantModel;
 import org.youngmonkeys.payment.sandbox.model.SavePaymentSandboxMerchantSettingsModel;
+import org.youngmonkeys.payment.sandbox.web.constant.WebPaymentSandboxBankTransferScenario;
 import org.youngmonkeys.payment.sandbox.web.model.WebPaymentSandboxBankTransferModel;
 import org.youngmonkeys.payment.sandbox.web.request.WebPaymentSandboxBankTransferRequest;
 import org.youngmonkeys.payment.sandbox.web.request.WebPaymentSandboxRegisterRequest;
@@ -77,6 +78,13 @@ public class WebPaymentSandboxRequestToModelConverter {
             .accountNumber(trimToNull(request.getAccountNumber()))
             .amount(request.getAmount())
             .content(request.getContent().trim())
+            .scenario(
+                isBlank(request.getScenario())
+                    ? WebPaymentSandboxBankTransferScenario.SUCCESSFUL
+                    : WebPaymentSandboxBankTransferScenario.of(
+                        request.getScenario()
+                    )
+            )
             .build();
     }
 

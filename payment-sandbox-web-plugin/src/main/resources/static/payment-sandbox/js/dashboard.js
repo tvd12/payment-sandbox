@@ -142,7 +142,11 @@ dashboard.newTransactionRows = function(transaction) {
             transaction.webhookResponse || '-'
         );
     }
-    if (document.body.dataset.service !== 'paypal' && transaction.status !== 'CREATED') {
+    var service = document.body.dataset.service;
+    var webhookSendable = service === 'vnpay'
+        ? transaction.status !== 'CREATED'
+        : service !== 'paypal' && transaction.status === 'COMPLETED';
+    if (webhookSendable) {
         var resendButton = paymentSandbox.newElement(
             'button',
             'button button-small',

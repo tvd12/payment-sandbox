@@ -29,4 +29,5 @@ public class WebPaymentSandboxBankTransferRequest {
     private String accountNumber;
     private BigDecimal amount;
     private String content;
+    private String scenario;
 }

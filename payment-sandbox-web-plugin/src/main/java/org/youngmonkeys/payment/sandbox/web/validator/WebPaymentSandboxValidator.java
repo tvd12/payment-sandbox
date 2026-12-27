@@ -28,6 +28,7 @@ import org.youngmonkeys.payment.sandbox.model.PaymentSandboxMerchantModel;
 import org.youngmonkeys.payment.sandbox.model.PaymentSandboxTransactionModel;
 import org.youngmonkeys.payment.sandbox.util.PaymentSandboxPasswords;
 import org.youngmonkeys.payment.sandbox.util.PaymentSandboxUrls;
+import org.youngmonkeys.payment.sandbox.web.constant.WebPaymentSandboxBankTransferScenario;
 import org.youngmonkeys.payment.sandbox.web.exception.PaymentSandboxResponseException;
 import org.youngmonkeys.payment.sandbox.web.request.WebPaymentSandboxBankTransferRequest;
 import org.youngmonkeys.payment.sandbox.web.request.WebPaymentSandboxLoginRequest;
@@ -126,8 +127,11 @@ public class WebPaymentSandboxValidator {
     ) {
         PaymentSandboxTransactionModel transaction =
             validateMerchantTransaction(merchant, transactionId);
-        if (merchant.getServiceCodeEnum() == PaymentSandboxServiceCode.PAYPAL
+        PaymentSandboxServiceCode serviceCode = merchant.getServiceCodeEnum();
+        if (serviceCode == PaymentSandboxServiceCode.PAYPAL
             || transaction.hasStatus(PaymentSandboxTransactionStatus.CREATED)
+            || serviceCode.isBankTransferService()
+            && !transaction.hasStatus(PaymentSandboxTransactionStatus.COMPLETED)
         ) {
             throw new HttpBadRequestException(
                 singletonMap("transaction", "invalid")
@@ -251,6 +255,12 @@ public class WebPaymentSandboxValidator {
             errors.put("content", "required");
         } else if (content.length() > MAX_CONTENT_LENGTH) {
             errors.put("content", "invalid");
+        }
+        if (!isBlank(request.getScenario())
+            && WebPaymentSandboxBankTransferScenario
+                .of(request.getScenario()) == null
+        ) {
+            errors.put("scenario", "invalid");
         }
         validateText("bankCode", request.getBankCode(), false, errors);
         validateText("accountNumber", request.getAccountNumber(), false, errors);

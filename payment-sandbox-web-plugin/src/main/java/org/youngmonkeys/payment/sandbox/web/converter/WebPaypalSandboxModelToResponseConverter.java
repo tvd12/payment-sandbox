@@ -149,8 +149,11 @@ public class WebPaypalSandboxModelToResponseConverter {
     }
 
     private String toOrderStatus(PaymentSandboxTransactionModel model) {
-        return model.hasStatus(PaymentSandboxTransactionStatus.CANCELLED)
-            ? "VOIDED"
+        if (model.hasStatus(PaymentSandboxTransactionStatus.CANCELLED)) {
+            return "VOIDED";
+        }
+        return model.hasStatus(PaymentSandboxTransactionStatus.FAILED)
+            ? PaymentSandboxTransactionStatus.APPROVED.toString()
             : model.getStatus();
     }
 

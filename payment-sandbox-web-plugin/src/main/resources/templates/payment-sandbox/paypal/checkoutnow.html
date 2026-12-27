@@ -33,6 +33,7 @@
         .total { font-size: 30px; text-align: center; font-weight: 300; margin-block-end: 14px; }
         .cancel { display: block; margin: 18px auto 0; border: 0; background: none; color: #0070ba; font-weight: 600; }
         #payButton { margin-block-start: 22px; }
+        #declineButton { margin-block-start: 12px; }
     </style>
 </head>
 <body th:data-order-id="${payment.transactionCode}" th:data-status="${payment.status}">
@@ -58,6 +59,7 @@
         <div class="row"><span>[[#{order_code}]]</span><b class="value">[[${payment.orderCode}]]</b></div>
         <div class="row"><span>[[#{pay_with}]]</span><b>PayPal Balance (SANDBOX)</b></div>
         <button type="button" class="button button-block" id="payButton">[[#{pay_now}]]</button>
+        <button type="button" class="button button-outline button-block" id="declineButton">[[#{simulate_failed_payment}]]</button>
     </section>
     <button type="button" class="cancel" id="cancelButton" hidden>[[#{cancel_and_return}]]</button>
 </main>
@@ -66,10 +68,10 @@
 var checkout = {orderId: document.body.dataset.orderId};
 checkout.apiUrl = '/payment-sandbox/api/v1/paypal/orders/' + checkout.orderId;
 
-checkout.finish = function(approved) {
+checkout.finish = function(action) {
     return paymentSandbox.request(
         'POST',
-        checkout.apiUrl + (approved ? '/approve' : '/cancel'),
+        checkout.apiUrl + '/' + action,
         {}
     ).then(function(response) {
         if (window.opener) {
@@ -77,7 +79,7 @@ checkout.finish = function(approved) {
                 source: 'paypal-sandbox',
                 orderID: checkout.orderId,
                 payerID: 'SANDBOXBUYER1',
-                approved: approved
+                approved: action !== 'cancel'
             }, '*');
             setTimeout(window.close, 300);
         } else if (response.redirectUrl) {
@@ -98,11 +100,15 @@ paymentSandbox.byId('loginStep').addEventListener('submit', function(event) {
 });
 
 paymentSandbox.byId('payButton').addEventListener('click', function() {
-    paymentSandbox.withBusyButton(this, checkout.finish(true));
+    paymentSandbox.withBusyButton(this, checkout.finish('approve'));
+});
+
+paymentSandbox.byId('declineButton').addEventListener('click', function() {
+    paymentSandbox.withBusyButton(this, checkout.finish('decline'));
 });
 
 paymentSandbox.byId('cancelButton').addEventListener('click', function() {
-    paymentSandbox.withBusyButton(this, checkout.finish(false));
+    paymentSandbox.withBusyButton(this, checkout.finish('cancel'));
 });
 
 if (document.body.dataset.status === 'CREATED') {

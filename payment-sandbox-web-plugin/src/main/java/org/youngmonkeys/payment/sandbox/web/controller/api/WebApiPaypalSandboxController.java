@@ -136,6 +136,15 @@ public class WebApiPaypalSandboxController {
         );
     }
 
+    @DoPost(CHECKOUT_URI + "/decline")
+    public WebPaymentSandboxRedirectResponse orderDeclinePost(
+        @PathVariable("orderId") String orderId
+    ) throws Exception {
+        return controllerService.declineOrder(
+            validator.validateCheckoutOrder(orderId)
+        );
+    }
+
     @DoPost(CHECKOUT_URI + "/cancel")
     public WebPaymentSandboxRedirectResponse orderCancelPost(
         @PathVariable("orderId") String orderId

@@ -32,6 +32,11 @@
         .result .amount { font-size: 26px; font-weight: 800; color: #1d4ed8; }
         .notice { border-radius: 10px; padding: 11px 14px; margin: 16px 0; background: #dcfce7; color: #166534; }
         .notice.failed { background: #fee2e2; color: #991b1b; }
+        .result.unsuccessful .icon { background: #fee2e2; color: #b91c1c; }
+        .reject-button { margin-block-start: 10px; }
+        .failure-cases { margin-block-start: 20px; padding-block-start: 16px; border-block-start: 1px solid #dbe3ef; }
+        .failure-cases h2 { font-size: 14px; margin: 0 0 10px; }
+        .failure-cases .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .notice.not-sent { background: #fef3c7; color: #92400e; }
     </style>
 </head>
@@ -67,16 +72,32 @@
                 <div class="field-error" data-error="content"></div>
             </div>
             <button type="submit" class="button button-block" id="transferButton">[[#{transfer_money}]]</button>
+            <button type="submit" class="button button-outline button-block reject-button" data-scenario="REJECTED">[[#{reject}]]</button>
+            <section class="failure-cases">
+                <h2>[[#{test_failure_cases}]]</h2>
+                <div class="buttons">
+                    <button type="button" class="button button-outline button-small" id="underpayButton">[[#{fill_half_amount}]]</button>
+                    <button type="button" class="button button-outline button-small" id="wrongContentButton">[[#{fill_wrong_content}]]</button>
+                    <button type="submit" class="button button-outline button-small" data-scenario="FAILED">[[#{transfer_failed}]]</button>
+                    <button type="submit" class="button button-outline button-small" data-scenario="INVALID_SIGNATURE">[[#{send_webhook_with_wrong_key}]]</button>
+                    <button type="submit" class="button button-outline button-small" data-scenario="DUPLICATE_WEBHOOK">[[#{send_webhook_twice}]]</button>
+                </div>
+            </section>
         </form>
         <section class="result" id="result" hidden>
-            <div class="icon">✓</div>
-            <h2>[[#{transfer_successful}]]</h2>
+            <div class="icon" id="resultIcon">✓</div>
+            <h2 data-result="COMPLETED">[[#{transfer_successful}]]</h2>
+            <h2 data-result="CANCELLED" hidden>[[#{transfer_rejected}]]</h2>
+            <h2 data-result="FAILED" hidden>[[#{transfer_failed}]]</h2>
             <div class="amount" id="resultAmount" dir="ltr"></div>
             <p class="value" id="resultContent"></p>
             <p><code id="resultReferenceCode"></code></p>
             <div class="notice" data-webhook="SUCCESS" hidden>[[#{webhook_success_notice}]]</div>
             <div class="notice failed" data-webhook="FAILED" hidden>[[#{webhook_failed_notice}]]</div>
             <div class="notice not-sent" data-webhook="NOT_SENT" hidden>[[#{webhook_url_has_not_been_configured}]]</div>
+            <div class="notice not-sent" data-webhook="NO_MONEY" hidden>[[#{no_money_transferred_notice}]]</div>
+            <div class="notice" data-webhook="WRONG_KEY_REJECTED" hidden>[[#{wrong_key_rejected_notice}]]</div>
+            <div class="notice failed" data-webhook="WRONG_KEY_ACCEPTED" hidden>[[#{wrong_key_accepted_notice}]]</div>
             <button type="button" class="button button-block" onclick="window.close();">[[#{close}]]</button>
         </section>
     </div>
@@ -90,6 +111,23 @@
     ['bankCode', 'accountNumber', 'amount', 'content'].forEach(function(name) {
         paymentSandbox.byId(name).value = parameters.get(name) || transfer[name] || '';
     });
+    var toWebhookNotice = function(payment, scenario) {
+        if (payment.status !== 'COMPLETED') {
+            return 'NO_MONEY';
+        }
+        if (scenario !== 'INVALID_SIGNATURE' || payment.webhookStatus === 'NOT_SENT') {
+            return payment.webhookStatus;
+        }
+        return payment.webhookStatus === 'SUCCESS' ? 'WRONG_KEY_ACCEPTED' : 'WRONG_KEY_REJECTED';
+    };
+    var originalAmount = Number(paymentSandbox.byId('amount').value);
+    paymentSandbox.byId('underpayButton').addEventListener('click', function() {
+        var amount = originalAmount || Number(paymentSandbox.byId('amount').value);
+        paymentSandbox.byId('amount').value = Math.max(1, Math.floor(amount / 2));
+    });
+    paymentSandbox.byId('wrongContentButton').addEventListener('click', function() {
+        paymentSandbox.byId('content').value = 'SANDBOX WRONG CONTENT';
+    });
     paymentSandbox.byId('transferForm').addEventListener('submit', function(event) {
         event.preventDefault();
         paymentSandbox.clearErrors();
@@ -97,16 +135,25 @@
         var data = paymentSandbox.formToObject(form);
         data.serviceCode = document.body.dataset.serviceCode;
         data.amount = data.amount || null;
+        var button = event.submitter || paymentSandbox.byId('transferButton');
+        data.scenario = button.dataset.scenario || 'SUCCESSFUL';
         paymentSandbox.withBusyButton(
-            paymentSandbox.byId('transferButton'),
+            button,
             paymentSandbox.request('POST', '/payment-sandbox/api/v1/bank-transfers', data).then(function(payment) {
                 form.hidden = true;
                 paymentSandbox.byId('result').hidden = false;
+                var completed = payment.status === 'COMPLETED';
+                paymentSandbox.byId('result').classList.toggle('unsuccessful', !completed);
+                paymentSandbox.byId('resultIcon').textContent = completed ? '✓' : '✕';
+                document.querySelectorAll('[data-result]').forEach(function(element) {
+                    element.hidden = element.dataset.result !== payment.status;
+                });
+                var notice = toWebhookNotice(payment, data.scenario);
                 paymentSandbox.byId('resultAmount').textContent = payment.formattedAmount + ' ' + payment.currencyCode;
                 paymentSandbox.byId('resultContent').textContent = payment.content;
                 paymentSandbox.byId('resultReferenceCode').textContent = payment.referenceCode;
                 document.querySelectorAll('[data-webhook]').forEach(function(element) {
-                    element.hidden = element.dataset.webhook !== payment.webhookStatus;
+                    element.hidden = element.dataset.webhook !== notice;
                 });
             })
         );

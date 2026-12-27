@@ -40,7 +40,7 @@
             link.textContent = lang === 'vi'
                 ? 'Thanh toán thử (Sandbox)'
                 : 'Test payment (Sandbox)';
-            link.style.cssText = 'position:fixed;inset-block-end:24px;inset-inline-end:24px;z-index:1050;'
+            link.style.cssText = 'position:fixed;inset-block-end:24px;inset-inline-start:24px;z-index:1050;'
                 + 'background:#f59e0b;color:#1f2937;font-weight:700;padding:12px 20px;'
                 + 'border-radius:999px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25)';
             document.body.appendChild(link);

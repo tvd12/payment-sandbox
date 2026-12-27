@@ -121,6 +121,13 @@ public class WebPaypalSandboxControllerService {
         if (transaction.getExternalId() != null) {
             throw newAlreadyCapturedException();
         }
+        if (transaction.hasStatus(PaymentSandboxTransactionStatus.FAILED)) {
+            throw validator.newUnprocessableException(
+                "INSTRUMENT_DECLINED",
+                "The instrument presented was either declined by the processor "
+                    + "or bank, or it can't be used for this payment."
+            );
+        }
         if (!transaction.hasStatus(PaymentSandboxTransactionStatus.APPROVED)) {
             throw validator.newUnprocessableException(
                 "ORDER_NOT_APPROVED",
@@ -182,6 +189,16 @@ public class WebPaypalSandboxControllerService {
         return finishCheckout(
             transaction,
             PaymentSandboxTransactionStatus.APPROVED,
+            "return_url"
+        );
+    }
+
+    public WebPaymentSandboxRedirectResponse declineOrder(
+        PaymentSandboxTransactionModel transaction
+    ) throws Exception {
+        return finishCheckout(
+            transaction,
+            PaymentSandboxTransactionStatus.FAILED,
             "return_url"
         );
     }
